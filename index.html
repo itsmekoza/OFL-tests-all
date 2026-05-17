@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OFL Test – Omezený průkaz radiotelefonisty</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0f1a;
+    --panel: #111827;
+    --border: #1e3a5f;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --correct: #22c55e;
+    --wrong: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --mono: 'Share Tech Mono', monospace;
+    --sans: 'Barlow', sans-serif;
+    --cond: 'Barlow Condensed', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(0,212,255,0.04) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(0,212,255,0.04) 40px);
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0a1628 0%, #0d1f3c 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 4px 30px rgba(0,212,255,0.15);
+    flex-shrink: 0;
+  }
+
+  .header-icon { font-size: 28px; filter: drop-shadow(0 0 6px var(--accent)); }
+
+  .header-text h1 {
+    font-family: var(--cond);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .header-text p {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-top: 1px;
+  }
+
+  .header-stats {
+    margin-left: auto;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .stat-box {
+    text-align: center;
+    background: rgba(0,212,255,0.06);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 4px;
+    min-width: 64px;
+  }
+  .stat-num { font-family: var(--mono); font-size: 18px; color: var(--accent); display: block; }
+  .stat-label { font-family: var(--mono); font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* SECTION STRIP */
+  .section-strip {
+    display: flex;
+    background: #0a1220;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .sec-tab {
+    flex: 1;
+    padding: 8px 4px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    border-right: 1px solid var(--border);
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .sec-tab:last-child { border-right: none; }
+  .sec-tab.active { color: var(--accent); background: rgba(0,212,255,0.05); }
+  .sec-tab.done { color: var(--correct); }
+
+  .sec-tab-label { letter-spacing: 1px; text-transform: uppercase; font-size: 9px; }
+  .sec-tab-num { font-size: 13px; margin-top: 2px; display: block; }
+
+  .sec-bar {
+    position: absolute;
+    bottom: 0; left: 0;
+    height: 2px;
+    background: var(--accent);
+    transition: width 0.4s ease;
+  }
+  .sec-tab.done .sec-bar { background: var(--correct); }
+
+  /* PROGRESS */
+  .progress-wrap {
+    height: 3px;
+    background: rgba(255,255,255,0.04);
+    flex-shrink: 0;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #00ffcc);
+    transition: width 0.4s ease;
+    box-shadow: 0 0 6px var(--accent);
+  }
+
+  /* MAIN CARD AREA */
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 20px;
+  }
+
+  .quiz-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 100%;
+    max-width: 680px;
+    padding: 32px 36px 28px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    animation: cardIn 0.25s ease;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .q-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    padding: 3px 10px;
+    border-radius: 3px;
+    letter-spacing: 1px;
+  }
+
+  .q-counter {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  .q-text {
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 28px;
+    font-weight: 500;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 16px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: rgba(255,255,255,0.02);
+    font-size: 14px;
+    line-height: 1.5;
+    user-select: none;
+  }
+
+  .opt:hover:not(.locked) {
+    background: rgba(0,212,255,0.08);
+    border-color: rgba(0,212,255,0.5);
+    transform: translateX(3px);
+  }
+
+  .opt-letter {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    min-width: 18px;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .opt.correct {
+    background: rgba(34,197,94,0.12);
+    border-color: var(--correct);
+    color: var(--correct);
+    transform: none;
+  }
+  .opt.wrong {
+    background: rgba(239,68,68,0.12);
+    border-color: var(--wrong);
+    color: var(--wrong);
+    transform: none;
+  }
+  .opt.correct .opt-letter { color: var(--correct); }
+  .opt.wrong .opt-letter { color: var(--wrong); }
+
+  /* FEEDBACK ROW */
+  .feedback {
+    margin-top: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 36px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .feedback.show { opacity: 1; }
+
+  .feedback-msg {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  .feedback-msg.ok { color: var(--correct); }
+  .feedback-msg.bad { color: var(--wrong); }
+
+  .btn-next {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    font-family: var(--cond);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 9px 24px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .btn-next:hover { opacity: 0.85; transform: translateX(2px); }
+
+  /* RESULT SCREEN */
+  #result-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    flex: 1;
+  }
+  #result-screen.show { display: flex; }
+
+  .result-box {
+    background: #0d1f3c;
+    border: 2px solid var(--accent);
+    padding: 44px 52px;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(0,212,255,0.25);
+    max-width: 500px;
+    width: 100%;
+    animation: cardIn 0.3s ease;
+  }
+
+  .result-score { font-family: var(--mono); font-size: 64px; color: var(--accent); line-height: 1; }
+  .result-pct { font-family: var(--cond); font-size: 26px; color: var(--text); margin: 6px 0 14px; }
+
+  .result-verdict {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 7px 18px;
+    margin: 0 auto 20px;
+    display: inline-block;
+    border-radius: 3px;
+  }
+  .result-verdict.pass { background: rgba(34,197,94,0.15); color: var(--correct); border: 1px solid var(--correct); }
+  .result-verdict.fail { background: rgba(239,68,68,0.15); color: var(--wrong); border: 1px solid var(--wrong); }
+
+  .result-detail {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 28px;
+    line-height: 2;
+    text-align: left;
+    background: rgba(0,0,0,0.2);
+    padding: 14px 18px;
+    border-radius: 4px;
+    white-space: pre;
+  }
+
+  .btn-restart {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    font-family: var(--cond);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 12px 32px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: opacity 0.2s;
+  }
+  .btn-restart:hover { opacity: 0.85; }
+
+  /* START SCREEN */
+  #start-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    padding: 40px 20px;
+  }
+
+  .start-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 44px 52px;
+    max-width: 520px;
+    width: 100%;
+    text-align: center;
+    animation: cardIn 0.3s ease;
+  }
+
+  .start-title {
+    font-family: var(--cond);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .start-sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 28px;
+    letter-spacing: 1px;
+  }
+  .start-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 28px;
+    text-align: left;
+  }
+  .start-sec-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .start-sec-tag {
+    background: rgba(0,212,255,0.1);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    padding: 2px 8px;
+    font-size: 11px;
+    border-radius: 2px;
+    min-width: 24px;
+    text-align: center;
+  }
+  .btn-start {
+    background: var(--accent2);
+    color: #fff;
+    border: none;
+    font-family: var(--cond);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 13px 40px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .btn-start:hover { opacity: 0.9; transform: scale(1.02); }
+
+  /* SECTION TRANSITION */
+  .section-banner {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    padding: 40px 20px;
+  }
+  .section-banner.show { display: flex; }
+  .banner-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 44px 52px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    animation: cardIn 0.3s ease;
+  }
+  .banner-sec { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: 2px; margin-bottom: 8px; }
+  .banner-title { font-family: var(--cond); font-size: 26px; font-weight: 700; text-transform: uppercase; color: var(--text); margin-bottom: 6px; }
+  .banner-count { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 28px; }
+  .banner-prev { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 24px; background: rgba(0,0,0,0.2); padding: 10px 16px; border-radius: 4px; white-space: pre; }
+  .btn-continue {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    font-family: var(--cond);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 11px 32px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: opacity 0.2s;
+  }
+  .btn-continue:hover { opacity: 0.85; }
+
+  @media (max-width: 600px) {
+    header { padding: 12px 16px; flex-wrap: wrap; }
+    .header-stats { margin-left: 0; width: 100%; justify-content: space-around; }
+    .quiz-card { padding: 22px 18px 18px; }
+    .q-text { font-size: 15px; }
+    .result-box, .start-box, .banner-box { padding: 28px 20px; }
+    .result-score { font-size: 48px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-icon">✈</div>
+  <div class="header-text">
+    <h1>OFL Test</h1>
+    <p>OMEZENÝ PRŮKAZ RADIOTELEFONISTY LETECKÉ POHYBLIVÉ SLUŽBY · ČTÚ 2025_09</p>
+  </div>
+  <div class="header-stats">
+    <div class="stat-box">
+      <span class="stat-num" id="stat-correct">0</span>
+      <span class="stat-label">Správně</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num" id="stat-answered">0</span>
+      <span class="stat-label">Zodpovězeno</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-num">149</span>
+      <span class="stat-label">Celkem</span>
+    </div>
+  </div>
+</header>
+
+<div class="section-strip" id="section-strip">
+  <div class="sec-tab" id="tab-A">
+    <div class="sec-tab-label">A · Radiokomunikační předpisy</div>
+    <span class="sec-tab-num" id="tab-A-num">0/35</span>
+    <div class="sec-bar" id="bar-A" style="width:0%"></div>
+  </div>
+  <div class="sec-tab" id="tab-B">
+    <div class="sec-tab-label">B · Radiokomunikační provoz</div>
+    <span class="sec-tab-num" id="tab-B-num">0/83</span>
+    <div class="sec-bar" id="bar-B" style="width:0%"></div>
+  </div>
+  <div class="sec-tab" id="tab-C">
+    <div class="sec-tab-label">C · Elektrotechnika a radiotechnika</div>
+    <span class="sec-tab-num" id="tab-C-num">0/31</span>
+    <div class="sec-bar" id="bar-C" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+</div>
+
+<!-- START SCREEN -->
+<div id="start-screen">
+  <div class="start-box">
+    <div class="start-title">OFL Test 2025</div>
+    <div class="start-sub">ČTÚ · OMEZENÝ PRŮKAZ RADIOTELEFONISTY</div>
+    <div class="start-sections">
+      <div class="start-sec-row"><span class="start-sec-tag">A</span> Radiokomunikační předpisy &nbsp;· 35 otázek</div>
+      <div class="start-sec-row"><span class="start-sec-tag">B</span> Radiokomunikační provoz &nbsp;· 83 otázek</div>
+      <div class="start-sec-row"><span class="start-sec-tag">C</span> Elektrotechnika a radiotechnika &nbsp;· 31 otázek</div>
+    </div>
+    <div style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:28px;">
+      Minimum pro úspěch: ≥ 90 % správně v každém okruhu<br>Otázky jsou v každém okruhu náhodně zamíchány.
+    </div>
+    <button class="btn-start" onclick="startQuiz()">Spustit test →</button>
+  </div>
+</div>
+
+<!-- SECTION TRANSITION BANNER -->
+<div class="section-banner" id="section-banner">
+  <div class="banner-box">
+    <div class="banner-sec" id="banner-sec-label"></div>
+    <div class="banner-title" id="banner-title"></div>
+    <div class="banner-count" id="banner-count"></div>
+    <div class="banner-prev" id="banner-prev"></div>
+    <button class="btn-continue" onclick="continueToBanner()">Pokračovat →</button>
+  </div>
+</div>
+
+<!-- QUIZ AREA -->
+<main id="quiz-area" style="display:none;">
+  <div class="quiz-card" id="quiz-card">
+    <div class="q-meta">
+      <span class="q-badge" id="q-badge">A</span>
+      <span class="q-counter" id="q-counter">1 / 35</span>
+    </div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback">
+      <span class="feedback-msg" id="feedback-msg"></span>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">Další →</button>
+    </div>
+  </div>
+</main>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen">
+  <div class="result-box">
+    <div class="result-score" id="res-score">0/149</div>
+    <div class="result-pct" id="res-pct">0 %</div>
+    <div class="result-verdict" id="res-verdict"></div>
+    <div class="result-detail" id="res-detail"></div>
+    <button class="btn-restart" onclick="location.reload()">↺ Zkusit znovu</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  // ── A) RADIOKOMUNIKAČNÍ PŘEDPISY (35 otázek) ──────────────────────────────
+  {s:"A",n:1, q:"Zajištění účelného využívání rádiových kmitočtů a správu rádiového spektra vykonává",
+   opts:["Ministerstvo dopravy ČR","Český telekomunikační úřad","ŘÍZENÍ LETOVÉHO PROVOZU ČR, s.p."], ans:1},
+  {s:"A",n:2, q:"Radiokomunikační službou je komunikační činnost, která spočívá v přenosu, vysílání nebo příjmu signálů prostřednictvím",
+   opts:["optických vláken","rádiových vln","metalických kabelů"], ans:1},
+  {s:"A",n:3, q:"Individuální oprávnění k využívání rádiových kmitočtů uděluje",
+   opts:["Ministerstvo vnitra ČR","Letecký úřad ČR","Český telekomunikační úřad"], ans:2},
+  {s:"A",n:4, q:"Držitel individuálního oprávnění k využívání rádiových kmitočtů je povinen platit za využívání rádiových kmitočtů",
+   opts:["poplatek dle nařízení vlády o poplatcích","roční licenční poplatek Leteckému úřadu","nic, využívání kmitočtů je zdarma"], ans:0},
+  {s:"A",n:5, q:"Rádiovým spektrem se rozumí elektromagnetické vlny o kmitočtu (frekvenci)",
+   opts:["nižším než 3000 GHz","vyšším než 3000 GHz","v rozsahu 30 MHz – 300 GHz"], ans:0},
+  {s:"A",n:6, q:"Rádiové kmitočty z pásma 160 MHz spadají do pásma označovaného jako",
+   opts:["HF","UHF","VHF"], ans:2},
+  {s:"A",n:7, q:"Státní kontrolu elektronických komunikací vykonává",
+   opts:["Český telekomunikační úřad","Ústav pro technickou normalizaci","Ministerstvo průmyslu a obchodu"], ans:0},
+  {s:"A",n:8, q:"Fyzická osoba vykonávající obsluhu vysílacího rádiového zařízení bez platného průkazu odborné způsobilosti se dopustila",
+   opts:["trestného činu","přestupku","správního deliktu s automatickou sankcí"], ans:1},
+  {s:"A",n:9, q:"Za obsluhu vysílacího rádiového zařízení bez platného průkazu odborné způsobilosti lze uložit fyzické osobě pokutu do výše",
+   opts:["50 000 Kč","100 000 Kč","500 000 Kč"], ans:1},
+  {s:"A",n:10, q:"V mezinárodní volací značce České republiky tvoří první dvě písmena (prefix) vždy dvojice písmen",
+   opts:["CZ nebo CR","OK nebo OL","OM nebo OE"], ans:1},
+  {s:"A",n:11, q:"Mezinárodní volací značka letadlové stanice u letounů zapsaných v leteckém rejstříku ČR je",
+   opts:["CZ a další čtyři písmena","OK a další tři písmena","OM a další dvě písmena"], ans:1},
+  {s:"A",n:12, q:"Falešné volací značky a falešné signály",
+   opts:["lze používat při simulovaných cvičeních","se nesmí používat","lze používat se souhlasem ČTÚ"], ans:1},
+  {s:"A",n:13, q:"Pohyblivá stanice letecké pohyblivé služby je",
+   opts:["letecká pozemní stanice","letadlová stanice","řídící stanice ATC"], ans:1},
+  {s:"A",n:14, q:"Pevná služba je",
+   opts:["radiokomunikační služba letadel za letu","radiokomunikační služba mezi stanovenými pevnými body","satelitní telekomunikační služba"], ans:1},
+  {s:"A",n:15, q:"Nejvyšší prioritu a absolutní přednost má zpráva",
+   opts:["tísňová","pilnostní","meteorologická"], ans:0},
+  {s:"A",n:16, q:"Pořadí zpráv dle důležitosti je",
+   opts:["tísňové, pilnostní, meteorologické, pro bezpečnost letů, o zaměřování, o pravidelnosti","tísňové, pilnostní, o rádiovém zaměřování, pro zajištění bezpečnosti letů, meteorologické, o pravidelnosti letů","pilnostní, tísňové, meteorologické, o zaměřování, pro bezpečnost, o pravidelnosti"], ans:1},
+  {s:"A",n:17, q:"Tísňové volání a tísňová zpráva se vysílají jen na rozkaz",
+   opts:["velitele nebo osoby odpovědné za loď nebo letadlo","dispečera letového provozu","každého člena posádky"], ans:0},
+  {s:"A",n:18, q:"Mezinárodní tísňový kmitočet v radiotelefonii v letecké pohyblivé službě je",
+   opts:["123,45 MHz","121,5 MHz","118,0 MHz"], ans:1},
+  {s:"A",n:19, q:"Služba u letadlové nebo lodní stanice podléhá nejvyšší pravomoci",
+   opts:["velitele nebo osoby, která je odpovědná za letadlo nebo loď","dispečera ACC","technického dozoru ČTÚ"], ans:0},
+  {s:"A",n:20, q:"Doba platnosti průkazů radiotelefonistů pro leteckou a námořní pohyblivou službu je stanovena na",
+   opts:["5 let při prvním vydání průkazu","10 let při prvním vydání průkazu","dobu neurčitou"], ans:1},
+  {s:"A",n:21, q:"O prodloužení doby platnosti průkazu odborné způsobilosti se žádá",
+   opts:["elektronicky kdykoli před koncem platnosti","písemně, minimálně jeden měsíc před koncem platnosti průkazu","ústně na přepážce ČTÚ"], ans:1},
+  {s:"A",n:22, q:"Při žádosti o prodloužení platnosti průkazu je třeba také",
+   opts:["složit novou zkoušku u ČTÚ","uhradit příslušný správní poplatek a doložit praxi v obsluze rádiových stanic","doložit zdravotní způsobilost"], ans:1},
+  {s:"A",n:23, q:"V případě, že doba platnosti průkazu již uplynula, může držitel průkazu žádat o nový průkaz",
+   opts:["kdykoli po uplynutí platnosti","v období do jednoho roku ode dne pozbytí platnosti průkazu","již není možné žádat, musí složit zkoušku znovu"], ans:1},
+  {s:"A",n:24, q:"Doba platnosti průkazů radiotelefonistů námořní a letecké pohyblivé služby se na základě žádosti držitele prodlužuje o",
+   opts:["2 roky","5 let","10 let"], ans:1},
+  {s:"A",n:25, q:"První znak nebo první dva znaky mezinárodní volací značky označují",
+   opts:["typ letadla","státní příslušnost stanice","region provozu"], ans:1},
+  {s:"A",n:26, q:"Stejná volací značka",
+   opts:["může být přidělena více provozovatelům ve stejném regionu","nemůže být přidělena dvěma nebo více provozovatelům stanic","může být přidělena dvěma letadlům různých typů"], ans:1},
+  {s:"A",n:27, q:"Inspekční orgány zemí, které provedou kontrolu vybavení radiové stanice",
+   opts:["nemají právo vyžadovat průkaz operátora","mohou vyžadovat předložení průkazu operátora","mohou průkaz operátora zabavit"], ans:1},
+  {s:"A",n:28, q:"Mezinárodní telekomunikační unie (ITU) je",
+   opts:["evropská agentura pro bezpečnost letectví","specializovanou organizací Organizace spojených národů pro oblast telekomunikací","sdružení provozovatelů rádiových stanic"], ans:1},
+  {s:"A",n:29, q:"Mezinárodní organizací CEPT se rozumí",
+   opts:["Centrum pro evropská telekomunikační testování","Evropská konference poštovních a telekomunikačních správ","Koordinační panel pro přidělování kmitočtů"], ans:1},
+  {s:"A",n:30, q:"Q-kódem se rozumí",
+   opts:["šifrovaná vojenská zkratka","kódová skupina tří písmen začínající vždy písmenem Q s mezinárodně dohodnutým významem","identifikátor letadla v sekundárním radaru"], ans:1},
+  {s:"A",n:31, q:"Volací značky se přidělují tak, aby nemohly být zaměněny",
+   opts:["s kódy sekundárního radaru","s tísňovými, pilnostními a bezpečnostními signály nebo s kódovými zkratkami Q-kódu","s identifikátory letišť ICAO"], ans:1},
+  {s:"A",n:32, q:"Volací značkou je",
+   opts:["ICAO kód letiště","každé poznávací označení stanice přidělené podle Radiokomunikačního řádu umožňující zjištění totožnosti stanice","číslo letové hladiny"], ans:1},
+  {s:"A",n:33, q:"Telekomunikační tajemství se týká",
+   opts:["pouze zaměstnanců ČTÚ","všech osob, které znají obsah rádiových zpráv nebo se dověděly o jejich existenci","pouze profesionálních operátorů"], ans:1},
+  {s:"A",n:34, q:"Každý, kdo se dozví informace o skutečnostech, které jsou předmětem telekomunikačního tajemství",
+   opts:["je oprávněn je sdělit bezpečnostním složkám","je povinen zachovávat o nich mlčenlivost","je povinen je nahlásit ČTÚ do 48 hodin"], ans:1},
+  {s:"A",n:35, q:"Předmětem telekomunikačního tajemství je zejména",
+   opts:["seznam povolených kmitočtů","obsah zpráv přepravovaných telekomunikačními zařízeními vyjma zpráv určených veřejnosti","technické parametry rádiových stanic"], ans:1},
+
+  // ── B) RADIOKOMUNIKAČNÍ PROVOZ (83 otázek) ────────────────────────────────
+  {s:"B",n:1, q:"Letecká pohyblivá služba je",
+   opts:["pohyblivá služba mezi pozemními řídicími středisky","pohyblivá služba mezi leteckými stanicemi a letadlovými stanicemi nebo mezi letadlovými stanicemi navzájem","pohyblivá služba mezi námořními a leteckými stanicemi"], ans:1},
+  {s:"B",n:2, q:"Letecká pevná služba (AFS dle L10) je",
+   opts:["telekomunikační služba pro navigaci letadel","telekomunikační služba mezi stanovenými pevnými body","radiokomunikační služba pro řídicí věže"], ans:1},
+  {s:"B",n:3, q:"Letecká rozhlasová služba (dle L10) je",
+   opts:["komerční rádiové vysílání v letecké oblasti","služba určená k vysílání informací týkajících se letového provozu","navigační vysílací služba VOR/ILS"], ans:1},
+  {s:"B",n:4, q:"Pozemní stanice letecké pohyblivé služby je",
+   opts:["letadlová stanice","letecká stanice","řídící stanice RCC"], ans:1},
+  {s:"B",n:5, q:"Vysílání pokusných signálů nesmí trvat déle než",
+   opts:["5 vteřin","10 vteřin","30 vteřin"], ans:1},
+  {s:"B",n:6, q:"Při zkušebním vysílání dokonalá čitelnost je uváděna stupněm",
+   opts:["1 (Neslyšitelné)","3 (Čitelné)","5 (Dokonale čitelné)"], ans:2},
+  {s:"B",n:7, q:"Zkušební vysílání musí obsahovat",
+   opts:["jméno pilota a typ letadla","volací značku volané stanice, volací značku letadla, slova 'ZKOUŠKA RÁDIA', používaný kmitočet","pouze slova 'ZKOUŠKA RÁDIA' a používaný kmitočet"], ans:1},
+  {s:"B",n:8, q:"Rychlost hovoru při radiotelefonním spojení nemá převyšovat",
+   opts:["60 slov za minutu","100 slov za minutu","150 slov za minutu"], ans:1},
+  {s:"B",n:9, q:"Radiotelefonní spojení letadlo – země by se mělo provádět",
+   opts:["výhradně v angličtině","všeobecně v jazyce ve kterém komunikuje pozemní stanice","střídavě v češtině a angličtině"], ans:1},
+  {s:"B",n:10, q:"Zprávy musí být vysílány",
+   opts:["v šifrovaném formátu ICAO","v otevřené řeči a ve schválených frázích","ve zkrácené formě Q-kódů"], ans:1},
+  {s:"B",n:11, q:"Při vysílání",
+   opts:["zvyšujeme hlas na konci věty","zachováváme stále stejnou výši hlasu ve všech fázích hovoru","snižujeme hlas při sdělování čísel"], ans:1},
+  {s:"B",n:12, q:"Pořadí zpráv dopravovaných leteckou pohyblivou službou je",
+   opts:["pilnostní, tísňové, meteorologické, o zaměřování, bezpečnostní, o pravidelnosti","tísňové, pilnostní, o rádiovém zaměřování, pro zajištění bezpečnosti letů, meteorologické, o pravidelnosti letů","meteorologické, tísňové, pilnostní, o zaměřování, bezpečnostní, o pravidelnosti"], ans:1},
+  {s:"B",n:13, q:"MAYDAY je radiotelefonní signál",
+   opts:["pilnostní zprávy","tísňové zprávy","bezpečnostní zprávy"], ans:1},
+  {s:"B",n:14, q:"PAN PAN je radiotelefonní signál",
+   opts:["tísňové zprávy","bezpečnostní zprávy","pilnostní zprávy"], ans:2},
+  {s:"B",n:15, q:"Tísňová korespondence",
+   opts:["má stejnou prioritu jako pilnostní provoz","má přednost před všemi ostatními druhy spojení","má přednost pouze před meteorologickými zprávami"], ans:1},
+  {s:"B",n:16, q:"Pilnostní zpráva",
+   opts:["má přednost před tísňovým provozem","má přednost před všemi ostatními druhy spojení vyjma tísňového provozu","má stejnou prioritu jako bezpečnostní zprávy"], ans:1},
+  {s:"B",n:17, q:"Tísňový a pilnostní provoz musí být zahájen na kmitočtu",
+   opts:["121,5 MHz vždy","123,45 MHz vždy","který je v dané chvíli používán"], ans:2},
+  {s:"B",n:18, q:"Po volání letecké stanice, na které tato stanice neodpoví, je letadlová stanice povinna",
+   opts:["ihned přejít na záložní kmitočet","vyčkat nejméně 10 sekund, než provede další volání","opakovat volání nepřetržitě"], ans:1},
+  {s:"B",n:19, q:"Jména, zkratky a slova, jejichž výslovnost může vyvolat pochybnost, se v radiotelefonním provozu musí",
+   opts:["vysílat dvakrát","hláskovat","přeložit do angličtiny"], ans:1},
+  {s:"B",n:20, q:"Letadlová stanice udržuje rádiové spojení s řídící stanicí",
+   opts:["pouze při vzletu a přistání","vždy, je-li to možné","jen na vyžádání ATC"], ans:1},
+  {s:"B",n:21, q:"Letadlová stanice potvrzuje příjem důležitých zpráv řízení letového provozu nebo jejich částí",
+   opts:["slovem 'ROZUMÍM'","jejich opakováním a připojením vlastní volací značky","stisknutím tlačítka PTT dvakrát"], ans:1},
+  {s:"B",n:22, q:"Za letu musí letadlová stanice",
+   opts:["udržovat stálou poslechovou hlídku","vysílat pravidelné hlášení každých 10 minut","vypnout přijímač při rušení"], ans:0},
+  {s:"B",n:23, q:"Letadlo přechází z jednoho rádiového kmitočtu na druhý",
+   opts:["kdykoli uzná posádka za vhodné","z příkazu letecké stanice v souladu s dohodnutými postupy","automaticky prostřednictvím avioniky"], ans:1},
+  {s:"B",n:24, q:"Jestliže letadlová stanice není schopna navázat spojení s leteckou stanicí na určeném a jiném kmitočtu pro danou trať",
+   opts:["přistane na nejbližším letišti","pokusí se navázat spojení s jiným letadlem nebo jinými leteckými stanicemi","aktivuje nouzový vysílač ELT"], ans:1},
+  {s:"B",n:25, q:"Letadlo za letu",
+   opts:["může změnit volací značku se souhlasem ATC","nesmí měnit svou volací značku","může použít zkrácenou volací značku kdykoli"], ans:1},
+  {s:"B",n:26, q:"Poznávací značka civilního letadla je složena",
+   opts:["z čísla letu a kódu letiště","ze značky státní příslušnosti a rejstříkové značky","z kódu dopravce a čísla série"], ans:1},
+  {s:"B",n:27, q:"Volací značku letadla lze tvořit",
+   opts:["libovolnou kombinací písmen a číslic","radiotelefonním označením provozovatele letadla za kterým následuje označení letu v souladu s předpisem ICAO","pouze rejstříkovou značkou letadla"], ans:1},
+  {s:"B",n:28, q:"Volací značka letecké stanice je tvořena",
+   opts:["kódem ICAO letiště a číslem sektoru","zeměpisným názvem její polohy a službou, která je k dispozici","pouze názvem letiště"], ans:1},
+  {s:"B",n:29, q:"Ve volací značce letecké stanice přibližovacího stanoviště může být název",
+   opts:["CONTROL","APPROACH","RADAR"], ans:1},
+  {s:"B",n:30, q:"Ve volací značce letecké stanice pro neřízená letiště je název",
+   opts:["TOWER nebo GROUND","INFO nebo RADIO","UNICOM nebo CTAF"], ans:1},
+  {s:"B",n:31, q:"Zkrácenou volací značku použije letadlová stanice",
+   opts:["vždy, když je to praktické","pouze v případě, že byla tímto způsobem oslovena leteckou stanicí","po přistání vždy"], ans:1},
+  {s:"B",n:32, q:"Správné zkrácení volací značky OKABC je",
+   opts:["OKA","OBC","ABC"], ans:1},
+  {s:"B",n:33, q:"Fráze 'vysílám naslepo' se použije",
+   opts:["při zkušebním vysílání","při neúspěšném navázání spojení","při předávání zprávy pro více stanic"], ans:1},
+  {s:"B",n:34, q:"Jestliže letadlová stanice není schopna navázat spojení s leteckou stanicí na určeném kmitočtu",
+   opts:["přejde rovnou na tísňový kmitočet 121,5 MHz","pokusí se o navázání spojení na jiném kmitočtu pro danou trať","zastaví vysílání a čeká na pozemní kontakt"], ans:1},
+  {s:"B",n:35, q:"Všechna čísla se vyslovují",
+   opts:["jako celá čísla","jednotlivě, s výjimkou čísel souvisejících s výškou, oblačností, dohledností a dráhovou dohledností","vždy ve skupinách po dvou"], ans:1},
+  {s:"B",n:36, q:"Rádiové spojení může být ukončeno",
+   opts:["kdykoli posádkou letadla","na pokyn letecké stanice","pouze po přistání"], ans:1},
+  {s:"B",n:37, q:"V radiotelefonním provozu v pásmech VKV se kmitočet 119,000 MHz vyjadřuje",
+   opts:["JEDNA JEDNA DEVĚT","JEDNA JEDNA DEVĚT ČÁRKA NULA","JEDNA DEVĚT NULA"], ans:1},
+  {s:"B",n:38, q:"V radiotelefonním provozu v pásmech VKV se kmitočet 121,500 MHz vyjadřuje",
+   opts:["DVA JEDNA JEDNA PĚT NULA","JEDNA DVA JEDNA ČÁRKA PĚT","JEDNA DVA JEDNA PĚT NULA"], ans:1},
+  {s:"B",n:39, q:"V radiotelefonním provozu v pásmech VKV se kmitočet 121,050 MHz vyjadřuje",
+   opts:["JEDNA DVA JEDNA NULA PĚT","JEDNA DVA JEDNA ČÁRKA NULA PĚT NULA","JEDNA DVA JEDNA PĚT NULA"], ans:1},
+  {s:"B",n:40, q:"V radiotelefonním provozu v pásmech VKV se vysílací kanál vyjadřuje",
+   opts:["dvěma číslicemi","čtyřmi nebo šesti číslicemi","osmi číslicemi"], ans:1},
+  {s:"B",n:41, q:"V radiotelefonním provozu v pásmech VKV se kmitočet 118,055 MHz vyjadřuje",
+   opts:["JEDNA JEDNA OSUM ČÁRKA NULA PĚT PĚT","JEDNA JEDNA OSUM PĚT PĚT","JEDNA JEDNA OSUM NULA PĚT PĚT"], ans:0},
+  {s:"B",n:42, q:"Hláskovací abeceda – písmena A, E, I",
+   opts:["Alpha, Echo, India","Alpha, Easy, Indigo","Adam, Emil, Ivan"], ans:0},
+  {s:"B",n:43, q:"Hláskovací abeceda – písmena B, F, J",
+   opts:["Baker, Foxtrot, Juliet","Bravo, Foxtrot, Juliett","Beta, Fox, Juliet"], ans:1},
+  {s:"B",n:44, q:"Hláskovací abeceda – písmena C, G, K",
+   opts:["Charlie, Golf, Kilo","Cobra, Golf, King","Charlie, Gamma, Kilo"], ans:0},
+  {s:"B",n:45, q:"Hláskovací abeceda – písmena D, H, L",
+   opts:["Dragon, Hotel, Lima","Delta, Hotel, Lima","Delta, Hotel, London"], ans:1},
+  {s:"B",n:46, q:"Hláskovací abeceda – písmena M, Q, U",
+   opts:["Mama, Quebec, Uniform","Mike, Quebec, Uniform","Mike, Queen, Uniform"], ans:1},
+  {s:"B",n:47, q:"Hláskovací abeceda – písmena N, R, V",
+   opts:["November, Romeo, Victor","Nike, Romeo, Victor","November, Radio, Victor"], ans:0},
+  {s:"B",n:48, q:"Hláskovací abeceda – písmena O, S, W",
+   opts:["Oscar, Sierra, Whisky","Oscar, Sugar, Whisky","Omega, Sierra, Whisky"], ans:0},
+  {s:"B",n:49, q:"Hláskovací abeceda – písmena P, T, X",
+   opts:["Papa, Tango, X-ray","Peter, Tango, X-ray","Papa, Tango, Xylophone"], ans:0},
+  {s:"B",n:50, q:"Hláskovací abeceda – písmena Y, Z",
+   opts:["Yankee, Zulu","Yellow, Zebra","Yankee, Zebra"], ans:0},
+  {s:"B",n:51, q:"Správný Q-kód pro 'tlak indikující nadmořskou výšku, přepočtený na střední hladinu moře'",
+   opts:["QFE","QNE","QNH"], ans:2},
+  {s:"B",n:52, q:"Správný Q-kód pro 'magnetický kurs pro směr k zaměřovači'",
+   opts:["QDM","QTE","QDR"], ans:0},
+  {s:"B",n:53, q:"Správný Q-kód pro 'žádost o zaměření'",
+   opts:["QNH","QDL","QDM"], ans:1},
+  {s:"B",n:54, q:"Správná zkratka pro 'vzletová a přistávací dráha'",
+   opts:["TWY","RWY","APR"], ans:1},
+  {s:"B",n:55, q:"Správná zkratka pro 'automatická informační služba koncové řízené oblasti'",
+   opts:["AFIS","ATIS","AWIS"], ans:1},
+  {s:"B",n:56, q:"Správná zkratka pro 'letová informační oblast'",
+   opts:["TMA","CTR","FIR"], ans:2},
+  {s:"B",n:57, q:"Správná zkratka pro 'kmitočet'",
+   opts:["FRQ","FREQ","KMT"], ans:1},
+  {s:"B",n:58, q:"Zkušební vysílání musí obsahovat (opakovaná otázka – ověření znalosti)",
+   opts:["pouze volací značku letadla a slova 'TEST'","volací značku volané stanice, volací značku letadla, slova 'ZKOUŠKA RÁDIA', používaný kmitočet","volací značku letecké stanice a jméno pilota"], ans:1},
+  {s:"B",n:59, q:"Kód QFE se vztahuje k",
+   opts:["tlaku vzduchu vztaženému k nadmořské výšce letiště","tlaku přepočtenému na hladinu moře","meteorologickému tlaku na trati"], ans:0},
+  {s:"B",n:60, q:"V případě, že letadlo stojí na ploše letiště a hodnota tlaku je nastavena na QFE, bude výškoměr ukazovat",
+   opts:["nadmořskou výšku letiště","nulu","výšku podle QNH"], ans:1},
+  {s:"B",n:61, q:"Odchylky od spisovné češtiny při vysílání čísel jsou u číslic",
+   opts:["1, 3, 5, 9","2, 4, 7, 8","0, 6, 8, 9"], ans:1},
+  {s:"B",n:62, q:"Nastavení výškoměru na hodnotu 1000 hPa se vysílá takto",
+   opts:["QNH JEDNA NULA NULA NULA","jeden tisíc","JEDNA TISÍC HEKTO PASCAL"], ans:1},
+  {s:"B",n:63, q:"Nastavení výškoměru na hodnotu 1009 hPa se vysílá takto",
+   opts:["QNH JEDNA NULA NULA DEVĚT","tisíc devět","QNH DEVĚT"], ans:0},
+  {s:"B",n:64, q:"Letová hladina FL 300 se vysílá takto",
+   opts:["FL TŘI NULA NULA","letová hladina TŘI STA","FLIGHT LEVEL THREE HUNDRED"], ans:1},
+  {s:"B",n:65, q:"Letová hladina FL 180 se vysílá takto",
+   opts:["letová hladina JEDEN OSUM NULA","FL JEDNA OSUM NULA","FLIGHT LEVEL OSUM TEEN"], ans:0},
+  {s:"B",n:66, q:"Potvrzení příjmu leteckou stanicí musí obsahovat",
+   opts:["pouze slovo 'ROZUMÍM'","volací značku letadla, je-li to nutné i volací značka letecké stanice","číslo zprávy a kód potvrzení"], ans:1},
+  {s:"B",n:67, q:"Rádiové spojení může být ukončeno (druhé ověření)",
+   opts:["kdykoliv pilotem","na pokyn letecké stanice","automaticky po 30 minutách"], ans:1},
+  {s:"B",n:68, q:"Volací znak INFORMATION je přiřazen (1)",
+   opts:["řídicím věžím mezinárodních letišť","letištím, poskytujícím službu AFIS","záchranným koordinačním střediskům RCC"], ans:1},
+  {s:"B",n:69, q:"Volací znak INFORMATION je přiřazen (2)",
+   opts:["letovým informačním střediskům, např. FIC Praha","přibližovacím stanovištím","meteorologickým stanicím"], ans:0},
+  {s:"B",n:70, q:"Fráze 'čekejte' znamená",
+   opts:["čekejte, zavolám Vás","váš příkaz byl přijat","vaše vysílání bylo slyšeno"], ans:0},
+  {s:"B",n:71, q:"Fráze 'konec' znamená",
+   opts:["opakujte celou zprávu","rozhovor je ukončen a neočekává se odpověď","skončil jsem vysílat, čekám na odpověď"], ans:1},
+  {s:"B",n:72, q:"Fráze 'provedu' znamená",
+   opts:["vysílám znovu","rozumím Vaší zprávě a budu podle ní postupovat","potvrzuji příjem"], ans:1},
+  {s:"B",n:73, q:"Fráze 'potvrďte' znamená",
+   opts:["potvrďte mi, že jste zprávu přijal a rozuměl jí","vysílám na kmitočtu…","vaše zpráva je správná"], ans:0},
+  {s:"B",n:74, q:"Fráze 'příjem' znamená",
+   opts:["moje vysílání skončilo, očekávám Vaši odpověď","rozumím vašemu vysílání","přepínám na příjem"], ans:0},
+  {s:"B",n:75, q:"Fráze 'rozumím' znamená",
+   opts:["opakujte svoji zprávu","přijal jsem vše z Vašeho posledního vysílání","souhlasím s Vaším požadavkem"], ans:1},
+  {s:"B",n:76, q:"Fráze 'schváleno' znamená",
+   opts:["vaše zpráva je správná","povolení pro požadovaný úkon je schváleno","čekám na vaše potvrzení"], ans:1},
+  {s:"B",n:77, q:"Fráze 'negativ' znamená",
+   opts:["váš signál je špatný","povolení není potvrzeno – to není správné – ne","opakujte zprávu"], ans:1},
+  {s:"B",n:78, q:"Fráze 'opakujte' znamená",
+   opts:["opakujte vše nebo následující část Vašeho posledního vysílání","potvrzuji příjem Vaší zprávy","vaše vysílání bylo přerušeno"], ans:0},
+  {s:"B",n:79, q:"Fráze 'správně' znamená",
+   opts:["souhlasím s Vaším postupem","to je správné","potvrzuji příjem"], ans:1},
+  {s:"B",n:80, q:"Fráze 'vzlet schválen'",
+   opts:["se používá pouze na mezinárodních letištích","není přípustná","nahrazuje standardní clearance"], ans:1},
+  {s:"B",n:81, q:"Simplexní provoz je způsob provozu rádiové stanice, který",
+   opts:["umožňuje současný přenos zpráv oběma směry","využívá jeden nebo dva kmitočty a umožňuje přenos zpráv střídavě v obou směrech","nevyžaduje tlačítko PTT"], ans:1},
+  {s:"B",n:82, q:"Duplexní provoz je způsob provozu rádiové stanice, který",
+   opts:["vyžaduje střídavé vysílání v obou směrech","umožňuje současný přenos zpráv oběma směry a vyžaduje současné využívání dvou kmitočtů","funguje pouze na VHF pásmech"], ans:1},
+  {s:"B",n:83, q:"Při frázi MEZERA MEZERA pro dvě letadlové stanice, pořadí pro odpovědi volaných stanic je",
+   opts:["odpovídá první oslovená stanice","odpovídá druhá oslovená stanice","obě stanice odpovídají současně"], ans:1},
+
+  // ── C) ELEKTROTECHNIKA A RADIOTECHNIKA (31 otázek) ───────────────────────
+  {s:"C",n:1, q:"Paralelně řazené akumulátory",
+   opts:["zvyšují dodávané napětí","umožňují dodávat větší proud","zkracují dobu nabíjení"], ans:1},
+  {s:"C",n:2, q:"Sériově řazené akumulátory",
+   opts:["umožňují dodávat větší proud","se zapojují pro zvýšení dodávaného napětí","prodlužují životnost akumulátorů"], ans:1},
+  {s:"C",n:3, q:"Jmenovité napětí článku olověného akumulátoru je",
+   opts:["1,2 V","1,5 V","2 V"], ans:2},
+  {s:"C",n:4, q:"Jmenovité napětí článku alkalického akumulátoru je",
+   opts:["1,2 V","1,5 V","2 V"], ans:0},
+  {s:"C",n:5, q:"Jmenovité napětí suchého galvanického článku je",
+   opts:["1,2 V","1,5 V","2 V"], ans:1},
+  {s:"C",n:6, q:"Suché galvanické články",
+   opts:["lze dobíjet standardní nabíječkou","nelze dobíjet","lze dobíjet jen speciální nabíječkou"], ans:1},
+  {s:"C",n:7, q:"Antény dělíme podle směru vysílání nebo příjmu na",
+   opts:["aktivní a pasivní","směrové a všesměrové","přízemní a vzdušné"], ans:1},
+  {s:"C",n:8, q:"Všesměrová anténa má vyzařovací charakteristiku",
+   opts:["osmičkovou","kruhovou","elipsovitou"], ans:1},
+  {s:"C",n:9, q:"Všesměrová anténa musí přijímat nebo vysílat stejně všemi směry",
+   opts:["ve vertikální rovině","v horizontální rovině","v obou rovinách zároveň"], ans:1},
+  {s:"C",n:10, q:"Půlvlnný dipól",
+   opts:["je vždy všesměrová anténa","může být směrová i všesměrová anténa, záleží na jeho orientaci k zemskému povrchu","je vždy směrová anténa"], ans:1},
+  {s:"C",n:11, q:"Půlvlnný dipól umístěný rovnoběžně se zemským povrchem má v horizontální rovině",
+   opts:["kruhovou vyzařovací charakteristiku","osmičkovou vyzařovací charakteristiku","čtvercovou vyzařovací charakteristiku"], ans:1},
+  {s:"C",n:12, q:"Vztah mezi délkou vlny (λ) a kmitočtem (f), když c je rychlost světla, je",
+   opts:["f = λ / c","f = c / λ","f = c × λ"], ans:1},
+  {s:"C",n:13, q:"Který typ modulace mění kmitočet vysokofrekvenčního signálu v závislosti na přiváděném modulačním napětí",
+   opts:["amplitudová modulace","fázová modulace","kmitočtová modulace"], ans:2},
+  {s:"C",n:14, q:"Ampérmetr a voltmetr se při měření zařazují",
+   opts:["oba paralelně ke spotřebiči","ampérmetr do série se spotřebičem, voltmetr paralelně ke spotřebiči","oba do série se spotřebičem"], ans:1},
+  {s:"C",n:15, q:"V suchém prostředí považujeme při dotyku živých částí za bezpečná napětí",
+   opts:["stejnosměrné do 120 V a střídavé do 50 V","stejnosměrné do 60 V a střídavé do 25 V","stejnosměrné do 24 V a střídavé do 12 V"], ans:1},
+  {s:"C",n:16, q:"Při úrazu elektrickým proudem",
+   opts:["ihned zahájíme umělé dýchání bez dalšího","vyprostíme postiženého z dosahu el. proudu, zavoláme záchrannou službu a dojde-li k selhání životních funkcí zahájíme resuscitaci","přikryjeme postiženého dekou a vyčkáme záchranáře"], ans:1},
+  {s:"C",n:17, q:"Funkce 'SQUELCH' VKV radiostanice je určena",
+   opts:["ke zvýšení výstupního výkonu vysílače","k potlačení slabších rušivých signálů včetně vlastního šumu přijímače","k automatickému přepínání kmitočtů"], ans:1},
+  {s:"C",n:18, q:"Údaj elektrické napětí 2 V lze také zapsat",
+   opts:["0,002 kV a 2000 mV","2000 mV","20 dV"], ans:1},
+  {s:"C",n:19, q:"Kmitočet 406 MHz lze také zapsat",
+   opts:["0,406 GHz","40,6 GHz","4060 kHz"], ans:0},
+  {s:"C",n:20, q:"Délka rádiové vlny v pásmu 160 MHz (VHF) je",
+   opts:["cca 20 m","cca 2 m","cca 0,2 m"], ans:1},
+  {s:"C",n:21, q:"Vztah mezi napětím (U), proudem (I) a odporem (R) je",
+   opts:["U = I / R","U = R × I","R = U × I"], ans:1},
+  {s:"C",n:22, q:"Vztah mezi výkonem (P), napětím (U) a proudem (I) je",
+   opts:["P = U / I","P = U × I","P = I / U"], ans:1},
+  {s:"C",n:23, q:"Radiostanice odebírající z baterie 12 V proud 500 mA má příkon",
+   opts:["24 W","6 W","0,6 W"], ans:1},
+  {s:"C",n:24, q:"Tři dobré vodiče elektřiny jsou",
+   opts:["hliník, železo, titan","měď, zlato, stříbro","uhlík, olovo, nikl"], ans:1},
+  {s:"C",n:25, q:"Čtyři dobré izolanty jsou",
+   opts:["voda, písek, dřevo, guma","sklo, vzduch, plast, porcelán","keramika, beton, papír, látka"], ans:1},
+  {s:"C",n:26, q:"Ke zdroji 10 V jsou připojeny dva odpory 10 Ω zapojené do série. Odebíraný příkon činí",
+   opts:["10 W","5 W","2,5 W"], ans:1},
+  {s:"C",n:27, q:"Radiotechnická součástka je identifikována jako kondenzátor, pokud se její hodnota měří v",
+   opts:["Ω (ohmech)","H (henryích)","pF (pikofaradech)"], ans:2},
+  {s:"C",n:28, q:"Výstupním výkonem stanice se rozumí",
+   opts:["výkon napájecího zdroje stanice","výkon koncového stupně vysílače dodávaný do napaječe anténního systému","příkon celé radiostanice"], ans:1},
+  {s:"C",n:29, q:"Je možné vysílat bez antény?",
+   opts:["ano, výkon se rozptýlí uvnitř stanice","ne, hrozí poškození radiostanice","ano, ale pouze krátkodobě"], ans:1},
+  {s:"C",n:30, q:"Co NENÍ možné dělat, když máme stisknuté tlačítko pro vysílání (PTT)?",
+   opts:["hovořit do mikrofonu","přijímat jiné vysílání","měnit hlasitost"], ans:1},
+  {s:"C",n:31, q:"V jakém kmitočtovém pásmu pracuje letadlová VHF radiostanice?",
+   opts:["108–117,975 MHz","118–137 MHz","136–174 MHz"], ans:1},
+];
+
+const SECTIONS = { A: "Radiokomunikační předpisy", B: "Radiokomunikační provoz", C: "Elektrotechnika a radiotechnika" };
+const SEC_ORDER = ["A","B","C"];
+const SEC_COUNT = { A: 35, B: 83, C: 31 };
+
+// Shuffle helper
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Build randomized sequence: sections A, B, C in order, questions shuffled within each
+function buildSequence() {
+  const seq = [];
+  SEC_ORDER.forEach(s => {
+    const sq = QUESTIONS.filter(q => q.s === s);
+    shuffle(sq).forEach(q => seq.push(q));
+  });
+  return seq;
+}
+
+let sequence = [];
+let idx = 0;         // current position in sequence
+let answered = 0;
+let correct = 0;
+let autoTimer = null;
+let sectionStats = { A: {total:35,correct:0,answered:0}, B: {total:83,correct:0,answered:0}, C: {total:31,correct:0,answered:0} };
+let locked = false;
+let pendingSection = null; // section banner waiting to show
+
+function startQuiz() {
+  sequence = buildSequence();
+  idx = 0;
+  answered = 0;
+  correct = 0;
+  sectionStats = { A:{total:35,correct:0,answered:0}, B:{total:83,correct:0,answered:0}, C:{total:31,correct:0,answered:0} };
+  document.getElementById("start-screen").style.display = "none";
+  document.getElementById("quiz-area").style.display = "flex";
+  updateTabs();
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = sequence[idx];
+  locked = false;
+
+  // Update active tab
+  updateTabs();
+
+  // Meta
+  const secIdx = SEC_ORDER.indexOf(q.s);
+  const secStart = SEC_ORDER.slice(0, secIdx).reduce((a,s) => a + SEC_COUNT[s], 0);
+  const posInSec = idx - secStart + 1;
+  document.getElementById("q-badge").textContent = q.s + " · " + SECTIONS[q.s];
+  document.getElementById("q-counter").textContent = posInSec + " / " + SEC_COUNT[q.s];
+  document.getElementById("q-text").textContent = q.q;
+
+  // Options
+  const optBox = document.getElementById("options");
+  optBox.innerHTML = "";
+  const letters = ["A","B","C"];
+  q.opts.forEach((o, i) => {
+    const div = document.createElement("div");
+    div.className = "opt";
+    div.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${o}</span>`;
+    div.addEventListener("click", () => choose(i, q.ans));
+    optBox.appendChild(div);
+  });
+
+  // Feedback
+  const fb = document.getElementById("feedback");
+  fb.classList.remove("show");
+  document.getElementById("feedback-msg").textContent = "";
+
+  // Card animation
+  const card = document.getElementById("quiz-card");
+  card.style.animation = "none";
+  void card.offsetWidth;
+  card.style.animation = "cardIn 0.25s ease";
+
+  updateProgress();
+}
+
+function choose(chosen, correct_idx) {
+  if (locked) return;
+  locked = true;
+
+  const opts = document.querySelectorAll(".opt");
+  opts.forEach(o => o.classList.add("locked"));
+
+  const q = sequence[idx];
+  const isCorrect = chosen === correct_idx;
+
+  opts[chosen].classList.add(isCorrect ? "correct" : "wrong");
+  if (!isCorrect) opts[correct_idx].classList.add("correct");
+
+  // Update stats
+  answered++;
+  sectionStats[q.s].answered++;
+  if (isCorrect) {
+    correct++;
+    sectionStats[q.s].correct++;
+  }
+
+  document.getElementById("stat-answered").textContent = answered;
+  document.getElementById("stat-correct").textContent = correct;
+
+  const fb = document.getElementById("feedback");
+  const msg = document.getElementById("feedback-msg");
+  msg.textContent = isCorrect ? "✓ SPRÁVNĚ" : "✗ ŠPATNĚ";
+  msg.className = "feedback-msg " + (isCorrect ? "ok" : "bad");
+  fb.classList.add("show");
+
+  updateTabs();
+  updateProgress();
+
+  // Auto-advance after 5s; button can cancel
+  autoTimer = setTimeout(() => nextQuestion(), 5000);
+}
+
+function nextQuestion() {
+  clearTimeout(autoTimer);
+  idx++;
+
+  if (idx >= sequence.length) {
+    showResult();
+    return;
+  }
+
+  // Check if we crossed into a new section
+  const prevQ = sequence[idx - 1];
+  const nextQ = sequence[idx];
+  if (nextQ.s !== prevQ.s) {
+    showSectionBanner(prevQ.s, nextQ.s);
+    return;
+  }
+
+  showQuestion();
+}
+
+function showSectionBanner(doneSec, nextSec) {
+  pendingSection = nextSec;
+  const st = sectionStats[doneSec];
+  const pct = Math.round(st.correct / st.total * 100);
+  const pass = pct >= 90;
+
+  document.getElementById("quiz-area").style.display = "none";
+  const banner = document.getElementById("section-banner");
+  banner.classList.add("show");
+
+  document.getElementById("banner-sec-label").textContent = "SEKCE " + nextSec + " · " + SECTIONS[nextSec];
+  document.getElementById("banner-title").textContent = "Přechod do další sekce";
+  document.getElementById("banner-count").textContent = SEC_COUNT[nextSec] + " otázek · náhodné pořadí";
+
+  const detail = "Sekce " + doneSec + " hotova: " + st.correct + "/" + st.total + " správně (" + pct + "%) " + (pass ? "✓ SPLNĚNO" : "✗ NESPLNĚNO");
+  document.getElementById("banner-prev").textContent = detail;
+}
+
+function continueToBanner() {
+  document.getElementById("section-banner").classList.remove("show");
+  document.getElementById("quiz-area").style.display = "flex";
+  pendingSection = null;
+  showQuestion();
+}
+
+function showResult() {
+  document.getElementById("quiz-area").style.display = "none";
+  document.getElementById("section-banner").classList.remove("show");
+  const rs = document.getElementById("result-screen");
+  rs.classList.add("show");
+
+  const pct = Math.round(correct / 149 * 100);
+  document.getElementById("res-score").textContent = correct + " / 149";
+  document.getElementById("res-pct").textContent = pct + " %";
+
+  const allPass = SEC_ORDER.every(s => sectionStats[s].correct / sectionStats[s].total >= 0.9);
+  const verdict = document.getElementById("res-verdict");
+  verdict.textContent = allPass ? "✓ VYHOVĚL/A – ≥ 90 % ve všech okruzích" : "✗ NEVYHOVĚL/A – minimum 90 % v každém okruhu";
+  verdict.className = "result-verdict " + (allPass ? "pass" : "fail");
+
+  let detail = "";
+  SEC_ORDER.forEach(s => {
+    const st = sectionStats[s];
+    const sp = Math.round(st.correct / st.total * 100);
+    const pass = sp >= 90;
+    detail += s + ") " + SECTIONS[s] + "\n   " + st.correct + "/" + st.total + " (" + sp + "%) " + (pass ? "✓" : "✗") + "\n";
+  });
+  document.getElementById("res-detail").textContent = detail;
+}
+
+function updateTabs() {
+  const curSec = idx < sequence.length ? sequence[idx].s : null;
+  SEC_ORDER.forEach(s => {
+    const tab = document.getElementById("tab-" + s);
+    const st = sectionStats[s];
+    tab.classList.remove("active","done");
+    if (s === curSec) tab.classList.add("active");
+    else if (st.answered === st.total) tab.classList.add("done");
+    document.getElementById("tab-" + s + "-num").textContent = st.answered + "/" + st.total;
+    const pct = st.total > 0 ? (st.answered / st.total * 100) : 0;
+    document.getElementById("bar-" + s).style.width = pct + "%";
+  });
+}
+
+function updateProgress() {
+  const pct = answered / 149 * 100;
+  document.getElementById("progress-fill").style.width = pct + "%";
+}
+</script>
+</body>
+</html>
