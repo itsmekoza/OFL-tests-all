@@ -275,7 +275,7 @@
     border-radius: 3px;
     transition: opacity 0.2s, transform 0.15s;
   }
-  .btn-next:hover { opacity: 0.85; transform: translateX(2px); }
+  .btn-next:disabled { opacity: 0; cursor: default; pointer-events: none; }
 
   /* RESULT SCREEN */
   #result-screen {
@@ -556,7 +556,7 @@
     <div class="options" id="options"></div>
     <div class="feedback" id="feedback">
       <span class="feedback-msg" id="feedback-msg"></span>
-      <button class="btn-next" id="btn-next" onclick="nextQuestion()">Další →</button>
+      <button class="btn-next" id="btn-next" disabled onclick="nextQuestion()">Další →</button>
     </div>
   </div>
 </main>
@@ -927,6 +927,7 @@ function startQuiz() {
 function showQuestion() {
   const q = sequence[idx];
   locked = false;
+  document.getElementById("btn-next").disabled = true;
 
   // Update active tab
   updateTabs();
@@ -994,6 +995,7 @@ function choose(chosen, correct_idx) {
   msg.textContent = isCorrect ? "✓ SPRÁVNĚ" : "✗ ŠPATNĚ";
   msg.className = "feedback-msg " + (isCorrect ? "ok" : "bad");
   fb.classList.add("show");
+  document.getElementById("btn-next").disabled = false;
 
   updateTabs();
   updateProgress();
