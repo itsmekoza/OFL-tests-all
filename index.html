@@ -119,19 +119,6 @@
   }
   .sec-tab.done .sec-bar { background: var(--correct); }
 
-  /* PROGRESS */
-  .progress-wrap {
-    height: 3px;
-    background: rgba(255,255,255,0.04);
-    flex-shrink: 0;
-  }
-  .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--accent), #00ffcc);
-    transition: width 0.4s ease;
-    box-shadow: 0 0 6px var(--accent);
-  }
-
   /* MAIN CARD AREA */
   main {
     flex: 1;
@@ -275,7 +262,7 @@
     border-radius: 3px;
     transition: opacity 0.2s, transform 0.15s;
   }
-  .btn-next:disabled { opacity: 0; cursor: default; pointer-events: none; }
+  .btn-next:hover { opacity: 0.85; transform: translateX(2px); }
 
   /* RESULT SCREEN */
   #result-screen {
@@ -469,6 +456,43 @@
     .result-box, .start-box, .banner-box { padding: 28px 20px; }
     .result-score { font-size: 48px; }
   }
+
+  /* CIRCULAR TIMER */
+  .timer-circle-wrap {
+    position: relative; display: flex; align-items: center;
+    justify-content: center; width: 40px; height: 40px; flex-shrink: 0;
+  }
+  .timer-circle-wrap .tc-num {
+    position: absolute; font-family: var(--mono);
+    font-size: 12px; color: var(--accent); line-height: 1;
+  }
+  /* EXAM LINK IN HEADER */
+  .exam-link {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #f0a500;
+    text-decoration: none;
+    border: 1px solid rgba(240,165,0,0.4);
+    background: rgba(240,165,0,0.08);
+    padding: 6px 12px;
+    border-radius: 3px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+  .exam-link:hover { background: rgba(240,165,0,0.18); }
+  /* BTN-NEXT DISABLED */
+  .btn-next:disabled { opacity: 0; cursor: default; pointer-events: none; }
+  /* WRONG ANSWERS LIST */
+  .wrong-list { text-align: left; margin-bottom: 20px; max-height: 260px; overflow-y: auto; }
+  .wrong-item {
+    background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 4px; padding: 10px 12px; margin-bottom: 8px;
+  }
+  .wrong-q  { color: var(--text); font-size: 12px; line-height: 1.45; margin-bottom: 5px; }
+  .wrong-chosen  { color: var(--wrong); font-family: var(--mono); font-size: 10px; display: block; margin-bottom: 2px; }
+  .wrong-correct { color: var(--correct); font-family: var(--mono); font-size: 10px; display: block; }
+
 </style>
 </head>
 <body>
@@ -479,6 +503,7 @@
     <h1>OFL Test</h1>
     <p>OMEZENÝ PRŮKAZ RADIOTELEFONISTY LETECKÉ POHYBLIVÉ SLUŽBY · ČTÚ 2025_09</p>
   </div>
+  <a href="exam.html" class="exam-link">🛩 Zkouška (20+40+20)</a>
   <div class="header-stats">
     <div class="stat-box">
       <span class="stat-num" id="stat-correct">0</span>
@@ -513,10 +538,6 @@
   </div>
 </div>
 
-<div class="progress-wrap">
-  <div class="progress-fill" id="progress-fill" style="width:0%"></div>
-</div>
-
 <!-- START SCREEN -->
 <div id="start-screen">
   <div class="start-box">
@@ -541,6 +562,7 @@
     <div class="banner-title" id="banner-title"></div>
     <div class="banner-count" id="banner-count"></div>
     <div class="banner-prev" id="banner-prev"></div>
+    <div class="wrong-list" id="wrong-list"></div>
     <button class="btn-continue" onclick="continueToBanner()">Pokračovat →</button>
   </div>
 </div>
@@ -556,7 +578,18 @@
     <div class="options" id="options"></div>
     <div class="feedback" id="feedback">
       <span class="feedback-msg" id="feedback-msg"></span>
-      <button class="btn-next" id="btn-next" disabled onclick="nextQuestion()">Další →</button>
+      <div style="display:flex;align-items:center;gap:10px;">
+      <div class="timer-circle-wrap" id="timer-wrap-inline" style="display:none;">
+        <svg viewBox="0 0 40 40" width="40" height="40" style="transform:rotate(-90deg)">
+          <circle cx="20" cy="20" r="16" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="3"/>
+          <circle id="timer-ring" cx="20" cy="20" r="16" fill="none" stroke="var(--accent)"
+            stroke-width="3" stroke-dasharray="100.53" stroke-dashoffset="0" stroke-linecap="round"
+            style="transition:none"/>
+        </svg>
+        <span class="tc-num" id="tc-num">5</span>
+      </div>
+        <button class="btn-next" id="btn-next" disabled onclick="nextQuestion()">Další →</button>
+      </div>
     </div>
   </div>
 </main>
@@ -911,6 +944,7 @@ let autoTimer = null;
 let sectionStats = { A: {total:35,correct:0,answered:0}, B: {total:83,correct:0,answered:0}, C: {total:31,correct:0,answered:0} };
 let locked = false;
 let pendingSection = null; // section banner waiting to show
+let wrongAnswers = { A: [], B: [], C: [] };
 
 function startQuiz() {
   sequence = buildSequence();
@@ -918,6 +952,7 @@ function startQuiz() {
   answered = 0;
   correct = 0;
   sectionStats = { A:{total:35,correct:0,answered:0}, B:{total:83,correct:0,answered:0}, C:{total:31,correct:0,answered:0} };
+  wrongAnswers = { A: [], B: [], C: [] };
   document.getElementById("start-screen").style.display = "none";
   document.getElementById("quiz-area").style.display = "flex";
   updateTabs();
@@ -927,7 +962,6 @@ function startQuiz() {
 function showQuestion() {
   const q = sequence[idx];
   locked = false;
-  document.getElementById("btn-next").disabled = true;
 
   // Update active tab
   updateTabs();
@@ -956,6 +990,9 @@ function showQuestion() {
   const fb = document.getElementById("feedback");
   fb.classList.remove("show");
   document.getElementById("feedback-msg").textContent = "";
+  document.getElementById("btn-next").disabled = true;
+  document.getElementById("timer-wrap-inline").style.display = "none";
+  resetCircleTimer();
 
   // Card animation
   const card = document.getElementById("quiz-card");
@@ -963,7 +1000,7 @@ function showQuestion() {
   void card.offsetWidth;
   card.style.animation = "cardIn 0.25s ease";
 
-  updateProgress();
+
 }
 
 function choose(chosen, correct_idx) {
@@ -995,10 +1032,15 @@ function choose(chosen, correct_idx) {
   msg.textContent = isCorrect ? "✓ SPRÁVNĚ" : "✗ ŠPATNĚ";
   msg.className = "feedback-msg " + (isCorrect ? "ok" : "bad");
   fb.classList.add("show");
-  document.getElementById("btn-next").disabled = false;
 
   updateTabs();
-  updateProgress();
+  stopCircleTimer();
+  document.getElementById("btn-next").disabled = false;
+  document.getElementById("timer-wrap-inline").style.display = "flex";
+  startCircleTimer();
+  if (!isCorrect) {
+    wrongAnswers[q.s].push({ q: q.q, chosen: q.opts[chosen], correct: q.opts[correct_idx] });
+  }
 
   // Auto-advance after 5s; button can cancel
   autoTimer = setTimeout(() => nextQuestion(), 5000);
@@ -1040,6 +1082,8 @@ function showSectionBanner(doneSec, nextSec) {
 
   const detail = "Sekce " + doneSec + " hotova: " + st.correct + "/" + st.total + " správně (" + pct + "%) " + (pass ? "✓ SPLNĚNO" : "✗ NESPLNĚNO");
   document.getElementById("banner-prev").textContent = detail;
+  buildWrongList(doneSec);
+  resetCircleTimer();
 }
 
 function continueToBanner() {
@@ -1088,10 +1132,53 @@ function updateTabs() {
   });
 }
 
-function updateProgress() {
-  const pct = answered / 149 * 100;
-  document.getElementById("progress-fill").style.width = pct + "%";
+
+// ── Circular countdown timer ──────────────────────────────────────────────
+const CIRC = 2 * Math.PI * 16; // ≈ 100.53
+let timerRaf = null;
+let timerStartTs = null;
+const TIMER_DUR = 5000;
+
+function startCircleTimer() {
+  stopCircleTimer();
+  timerStartTs = performance.now();
+  (function tick(now) {
+    const frac = Math.min((now - timerStartTs) / TIMER_DUR, 1);
+    const ring = document.getElementById('timer-ring');
+    if (ring) ring.style.strokeDashoffset = CIRC * frac;
+    const num = document.getElementById('tc-num');
+    if (num) num.textContent = Math.ceil(TIMER_DUR / 1000 - frac * TIMER_DUR / 1000);
+    if (frac < 1) timerRaf = requestAnimationFrame(tick);
+  })(performance.now());
 }
+
+function stopCircleTimer() {
+  if (timerRaf) { cancelAnimationFrame(timerRaf); timerRaf = null; }
+}
+
+function resetCircleTimer() {
+  stopCircleTimer();
+  const ring = document.getElementById('timer-ring');
+  if (ring) ring.style.strokeDashoffset = 0;
+  const num = document.getElementById('tc-num');
+  if (num) num.textContent = '5';
+}
+
+function buildWrongList(sec) {
+  const wrongs = wrongAnswers[sec] || [];
+  const el = document.getElementById('wrong-list');
+  if (!wrongs.length) {
+    el.innerHTML = '<div style="font-family:var(--mono);font-size:11px;color:var(--correct);padding:8px 0;">✓ Žádné chybné odpovědi v této sekci!</div>';
+    return;
+  }
+  el.innerHTML = wrongs.map((w, i) => `
+    <div class="wrong-item">
+      <div class="wrong-q">${i+1}. ${w.q}</div>
+      <span class="wrong-chosen">✗ Vaše odpověď: ${w.chosen}</span>
+      <span class="wrong-correct">✓ Správná odpověď: ${w.correct}</span>
+    </div>`).join('');
+}
+
 </script>
 </body>
 </html>
